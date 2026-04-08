@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Giáo dục Môi trường</title>
+
+    <style>
+      body {
+        font-family: Arial;
+        margin: 0;
+        background: linear-gradient(135deg, #c8facc, #e8fff0);
+      }
+
+      /* MENU */
+      nav {
+        background: #2e8b57;
+        padding: 10px;
+        text-align: center;
+      }
+      nav button {
+        background: white;
+        border: none;
+        margin: 5px;
+        padding: 10px 15px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      /* SECTION */
+      .section {
+        display: none;
+        padding: 20px;
+      }
+      .active {
+        display: block;
+      }
+
+      .container {
+        max-width: 900px;
+        margin: auto;
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+      }
+
+      /* QUIZ */
+      .option {
+        background: #ecf9ec;
+        margin: 10px;
+        padding: 10px;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+      .option:hover {
+        background: #c8f2c8;
+      }
+      .correct {
+        background: #7bed9f !important;
+      }
+      .wrong {
+        background: #ff7675 !important;
+      }
+    </style>
+  </head>
+
+  <body>
+    <nav>
+      <button onclick="show('home')">🏠 Bài học</button>
+      <button onclick="show('quiz')">🧠 Trắc nghiệm</button>
+      <button onclick="show('about')">🌍 Thông điệp</button>
+    </nav>
+
+    <!-- ===== BÀI HỌC ===== -->
+    <div id="home" class="section active">
+      <div class="container">
+        <h1>🌍 Môi trường và Rác thải nhựa</h1>
+
+        <h3>🌱 Môi trường là gì?</h3>
+        <p>Môi trường là tất cả những gì xung quanh chúng ta.</p>
+
+        <h3>⚠️ Tác hại rác thải nhựa</h3>
+        <ul>
+          <li>Ô nhiễm đất, nước</li>
+          <li>Gây hại sinh vật</li>
+          <li>Ảnh hưởng sức khỏe</li>
+        </ul>
+
+        <h3>♻️ Giải pháp</h3>
+        <ul>
+          <li>Giảm – Tái sử dụng – Tái chế</li>
+          <li>Không dùng nhựa 1 lần</li>
+          <li>Trồng cây</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ===== QUIZ ===== -->
+    <div id="quiz" class="section">
+      <div class="container">
+        <h2>🧠 Trắc nghiệm</h2>
+        <div id="question"></div>
+        <div id="options"></div>
+        <div id="answer"></div>
+        <h3 id="score">Điểm: 0</h3>
+        <button onclick="nextQ()">Tiếp</button>
+      </div>
+    </div>
+
+    <!-- ===== THÔNG ĐIỆP ===== -->
+    <div id="about" class="section">
+      <div class="container">
+        <h2>💡 Thông điệp</h2>
+        <p style="font-size: 20px; color: #2e8b57">
+          Nói không với rác thải nhựa – Vì Trái Đất xanh!
+        </p>
+      </div>
+    </div>
+
+    <script>
+      // ===== CHUYỂN TAB =====
+      function show(id) {
+        document
+          .querySelectorAll(".section")
+          .forEach((s) => s.classList.remove("active"));
+        document.getElementById(id).classList.add("active");
+      }
+
+      // ===== QUIZ DATA =====
+      const data = [
+        {
+          q: "Môi trường là gì?",
+          o: ["Chỉ TN", "Tự nhiên + nhân tạo", "Chỉ nước", "Không khí"],
+          a: 1,
+        },
+        {
+          q: "Ô nhiễm không khí do?",
+          o: ["Cây", "Khí thải", "Nước", "Hoa"],
+          a: 1,
+        },
+        { q: "Rác nhựa gây?", o: ["Ô nhiễm", "Tốt", "Không", "Đẹp"], a: 0 },
+        { q: "Hành động tốt?", o: ["Xả rác", "Nhặt rác", "Phá", "Đốt"], a: 1 },
+        { q: "Tái chế là?", o: ["Bỏ", "Dùng lại", "Đốt", "Chôn"], a: 1 },
+      ];
+
+      while (data.length < 50) {
+        data.push({ ...data[Math.floor(Math.random() * 5)] });
+      }
+
+      function shuffle(a) {
+        return a.sort(() => Math.random() - 0.5);
+      }
+      let quiz = shuffle(data).slice(0, 10);
+
+      let current = 0,
+        score = 0;
+
+      // ===== LOAD =====
+      function loadQ() {
+        let q = quiz[current];
+        document.getElementById("question").innerText = q.q;
+
+        let html = "";
+        let L = ["A", "B", "C", "D"];
+        q.o.forEach((op, i) => {
+          html += `<div class="option" onclick="check(this,${i})">
+        <b>${L[i]}.</b> ${op}
+        </div>`;
+        });
+        document.getElementById("options").innerHTML = html;
+        document.getElementById("answer").innerHTML = "";
+      }
+
+      // ===== CHECK =====
+      function check(el, i) {
+        let q = quiz[current];
+        let ops = document.querySelectorAll(".option");
+
+        ops.forEach((o) => (o.onclick = null));
+
+        if (i === q.a) {
+          el.classList.add("correct");
+          score++;
+        } else {
+          el.classList.add("wrong");
+          ops[q.a].classList.add("correct");
+          score--;
+        }
+
+        document.getElementById("answer").innerHTML =
+          "Đáp án đúng: " + q.o[q.a];
+
+        document.getElementById("score").innerText = "Điểm: " + score;
+      }
+
+      // ===== NEXT =====
+      function nextQ() {
+        current++;
+        if (current < 10) loadQ();
+        else document.getElementById("question").innerHTML = "🎉 Hoàn thành!";
+      }
+
+      // START
+      loadQ();
+    </script>
+  </body>
+</html>
